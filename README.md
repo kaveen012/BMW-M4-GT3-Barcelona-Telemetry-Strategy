@@ -5,9 +5,10 @@ BMW M4 GT3 @ Barcelona (4,596 m) telemetry &amp; race strategy toolkit using MoT
 <img width="1489" height="1079" alt="image" src="https://github.com/user-attachments/assets/8bce4e53-5e52-4e14-a000-81737b65d570" />
 <img width="1569" height="743" alt="image" src="https://github.com/user-attachments/assets/cfc2b4c9-0bb6-448d-a101-109484432346" />
 
-<img width="1508" height="1065" alt="image" src="https://github.com/user-attachments/assets/0a2f1ebc-471e-4650-aaf4-61ad95e69a9c" />
 
 ## Bump-Stop Contact, Dynamic Ride Height & Aerodynamic Rake (Lap 7)
+
+<img width="1508" height="1065" alt="image" src="https://github.com/user-attachments/assets/0a2f1ebc-471e-4650-aaf4-61ad95e69a9c" />
 
 *Figure: Dynamic ride height, aerodynamic rake, and speed trace for the BMW M4 GT3 around Circuit de Barcelona-Catalunya (Lap 7, `1:51.45`).*
 - **High-Speed Squat (`264 km/h`):** Downforce compresses the rear diffuser more than the front splitter, flattening rake from `+0.314°` static down to `-0.167°` to bleed drag on the main straight.
