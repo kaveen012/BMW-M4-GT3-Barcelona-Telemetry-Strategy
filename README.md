@@ -60,7 +60,7 @@ To move beyond open-air strategy, a staggered 5-car mid-pack GT3 field (`P4_Pro_
 | **19** | `3673.00 s` | `0.00 s` | `10.97 s` | `P7_Am_Ferrari` | `CLEAN AIR` |
 | **20** | `3674.01 s` | `0.00 s` | `10.69 s` | `P7_Am_Ferrari` | `CLEAN AIR` |
 
-<img width="1247" height="1079" alt="image" src="https://github.com/user-attachments/assets/c6e3df47-ef38-4090-99de-e029a288269b" />
+<img width="1247" height="854" alt="image" src="https://github.com/user-attachments/assets/b138eaeb-e83c-437c-84d5-3720acd42164" />
 
 - **Undercut Backfire (`Laps 14–15`):** Boxing early to chase fresh-tire pace drops the car directly into dirty air (`0.30–1.55 s`) behind `P8_Bronze_Lambo`, turning a theoretical undercut into a **`+1.77 s` to `+5.31 s` traffic trap**.
 - **Overcut Winner (`Lap 18`):** In open air, `Lap 16` was optimal; with traffic, staying out 2 extra laps lets slower cars cycle through their stops, securing **`10.26 s` of clean air** behind `P4_Pro_AMG` and **`0.00 s` traffic loss** (`-0.43 s` faster than Lap 16, `-5.31 s` faster than Lap 14).
