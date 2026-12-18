@@ -1,6 +1,6 @@
 # BMW-M4-GT3-Barcelona-Telemetry-Strategy
 
-BMW M4 GT3 @ Circuit de Barcelona-Catalunya (`4,596 m`) telemetry & race strategy toolkit using **MoTeC i2 Pro** and **Python**: fuel-corrected stint regression, 32-lap pit-window & Full Course Yellow simulation, 200 m micro-sector driver debriefs, G-G traction circle analysis, calibrated dynamic ride height & aero rake modeling, and a 1,000-race Monte Carlo strategy simulator.
+BMW M4 GT3 @ Circuit de Barcelona-Catalunya (`4,596 m`) telemetry & race strategy toolkit using **MoTeC i2 Pro** and **Python**: fuel-corrected stint regression, 32-lap pit-window & Full Course Yellow simulation, 200 m micro-sector driver debriefs, G-G traction circle analysis, calibrated dynamic ride height & aero rake modeling, a 1,000-race Monte Carlo strategy simulator, multi-car traffic/rejoin modeling, and cross-circuit validation against the **Red Bull Ring** (`4,326 m`).
 
 ---
 
@@ -8,11 +8,11 @@ BMW M4 GT3 @ Circuit de Barcelona-Catalunya (`4,596 m`) telemetry & race strateg
 
 <img width="1489" height="1079" alt="image" src="https://github.com/user-attachments/assets/8bce4e53-5e52-4e14-a000-81737b65d570" />
 
-*Fuel-normalized stint pace regression and 32-lap pit-window strategy comparison (1-stop vs. 2-stop, fuel-only, and opportunistic FCY pit stops).*
+*Figure 1: Fuel-normalized stint pace regression and 32-lap pit-window strategy comparison (1-stop vs. 2-stop, fuel-only, and opportunistic FCY pit stops).*
 
 <img width="1569" height="743" alt="image" src="https://github.com/user-attachments/assets/cfc2b4c9-0bb6-448d-a101-109484432346" />
 
-*1 m distance-grid resampled micro-sector delta comparison (`Lap 7` vs. `Lap 5`, `-0.750 s` net gain) and G-G friction circle traction envelope.*
+*Figure 2: 1 m distance-grid resampled micro-sector delta comparison (`Lap 7` vs. `Lap 5`, `-0.750 s` net gain) and G-G friction circle traction envelope.*
 
 ---
 
@@ -20,7 +20,7 @@ BMW M4 GT3 @ Circuit de Barcelona-Catalunya (`4,596 m`) telemetry & race strateg
 
 <img width="1508" height="1065" alt="image" src="https://github.com/user-attachments/assets/0a2f1ebc-471e-4650-aaf4-61ad95e69a9c" />
 
-*Figure: Dynamic ride height, aerodynamic rake, and speed trace for the BMW M4 GT3 around Circuit de Barcelona-Catalunya (Lap 7, `1:51.45`).*
+*Figure 3: Dynamic ride height, aerodynamic rake, and speed trace for the BMW M4 GT3 around Circuit de Barcelona-Catalunya (Lap 7, `1:51.45`).*
 
 - **High-Speed Squat (`264 km/h`):** Downforce compresses the rear diffuser more than the front splitter (`+22.89 mm` vs. `+9.35 mm`), flattening rake from `+0.314°` static down to **`-0.167°`** to bleed drag on the main straight.
 - **Braking Pitch Transfer:** Under heavy braking (T1, T4, T5, T10 *La Caixa*), front dive and rear lift spike rake to **`+0.609°`**, shifting aero balance forward for turn-in bite.
@@ -30,15 +30,19 @@ BMW M4 GT3 @ Circuit de Barcelona-Catalunya (`4,596 m`) telemetry & race strateg
 
 ## 3. 1,000-Race Monte Carlo Strategy Simulator (FCY & Uncertainty)
 
+To stress-test the deterministic single-car baseline (`3656.33 s` for a Lap 17 1-stop), 1,000 randomized 32-lap races were simulated with probabilistic FCY deployments (`45%` chance between Laps 10–21; `45.5%` realized), variable linear/quadratic tire degradation, pit-stop execution variance (`±1.2 s`), and per-lap pace noise (`±0.12 s`).
+
 <img width="1248" height="711" alt="image" src="https://github.com/user-attachments/assets/3f4b88ad-86af-4380-b74a-d14bbbc1699e" />
 
-To stress-test the deterministic Module 6 result (`3656.33 s` for a Lap 17 1-stop), 1,000 randomized 32-lap races were simulated with probabilistic FCY deployments (`45%` chance between Laps 10–21; `45.5%` realized), variable linear/quadratic tire degradation, pit-stop execution variance (`±1.2 s`), and per-lap pace noise (`±0.12 s`).
+*Figure 4: Finish-time probability distributions across 1,000 simulated 32-lap races comparing Early, Adaptive (FCY-reactive), and Late 1-stop strategies.*
 
 | Strategy | Mean Time | P50 (Median) | P90 (Risk) | Win Rate |
 | :--- | :---: | :---: | :---: | :---: |
 | **Early 1-Stop (Lap 15)** | `3657.12 s` | `3657.35 s` | `3660.95 s` | `12.3%` |
 | **Adaptive 1-Stop (Lap 17 / FCY)** | **`3652.36 s`** | **`3653.91 s`** | **`3659.55 s`** | **`80.7%`** |
 | **Late 1-Stop (Lap 19)** | `3657.43 s` | `3657.60 s` | `3661.82 s` | `7.0%` |
+
+*Table 1: 1,000-race Monte Carlo summary metrics showing mean pace, median (`P50`), tail risk (`P90`), and win rate.*
 
 - **Bimodal Distribution:** The green adaptive curve splits into two distinct regimes—the **FCY peak (`~3643–3648 s`)** capturing the `-13.00 s` pit transit discount, and the **green-flag peak (`~3656 s`)** executing the optimal Lap 17 stop.
 - **Expected Value & Tail Risk:** Adaptive boxing dominates both mean race time (`-4.76 s` vs. Early, `-5.07 s` vs. Late) and worst-case `P90` risk (`3659.55 s`), confirming that **reactive pit-window flexibility** outperforms rigid pre-planned stops under real-world uncertainty.
@@ -48,6 +52,10 @@ To stress-test the deterministic Module 6 result (`3656.33 s` for a Lap 17 1-sto
 ## 4. Multi-Car Traffic, Pit-Exit Rejoin & Dirty-Air Penalty Simulator
 
 To move beyond open-air strategy, a staggered 5-car mid-pack GT3 field (`P4_Pro_AMG` through `P8_Bronze_Lambo`) was modeled on a fuel-adjusted pace scale (`113.50–115.40 s`) to evaluate pit-exit rejoin gaps and dirty-air wake penalties (`+0.35 s/lap` base + speed-delta loss when within `< 2.5 s` of a slower rival).
+
+<img width="1247" height="854" alt="image" src="https://github.com/user-attachments/assets/b138eaeb-e83c-437c-84d5-3720acd42164" />
+
+*Figure 5: Delta to fastest pit window (`Lap 18` baseline = `0.00 s`) showing dirty-air traffic traps on early stops (`Laps 14–15`) vs. clean-air overcut execution.*
 
 | Pit Lap | Total Time | Traffic Loss | Rejoin Gap Ahead | Rejoin Behind | Verdict |
 | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -60,7 +68,42 @@ To move beyond open-air strategy, a staggered 5-car mid-pack GT3 field (`P4_Pro_
 | **19** | `3673.00 s` | `0.00 s` | `10.97 s` | `P7_Am_Ferrari` | `CLEAN AIR` |
 | **20** | `3674.01 s` | `0.00 s` | `10.69 s` | `P7_Am_Ferrari` | `CLEAN AIR` |
 
-<img width="1247" height="854" alt="image" src="https://github.com/user-attachments/assets/b138eaeb-e83c-437c-84d5-3720acd42164" />
+*Table 2: Pit-exit rejoin gap and cumulative traffic-loss matrix across candidate stop laps (`Laps 13–20`).*
 
 - **Undercut Backfire (`Laps 14–15`):** Boxing early to chase fresh-tire pace drops the car directly into dirty air (`0.30–1.55 s`) behind `P8_Bronze_Lambo`, turning a theoretical undercut into a **`+1.77 s` to `+5.31 s` traffic trap**.
 - **Overcut Winner (`Lap 18`):** In open air, `Lap 16` was optimal; with traffic, staying out 2 extra laps lets slower cars cycle through their stops, securing **`10.26 s` of clean air** behind `P4_Pro_AMG` and **`0.00 s` traffic loss** (`-0.43 s` faster than Lap 16, `-5.31 s` faster than Lap 14).
+
+---
+
+## 5. Cross-Circuit Validation: Barcelona-Catalunya vs. Red Bull Ring
+
+To verify that the MoTeC-to-Python ETL, stint regression, and vehicle dynamics pipeline generalizes beyond a single circuit, a second 20 Hz **Assetto Corsa Competizione** outing was logged with the **BMW M4 GT3** at the **Red Bull Ring** (`4,326 m`, 18 beacon markers / 17 complete laps, `red_bull_ring-bmw_m4_gt3.csv`).
+
+<img width="1919" height="778" alt="image" src="https://github.com/user-attachments/assets/b8e7d309-7252-4715-8b1c-c4bc6994dc2c" />
+
+*Figure 6: Red Bull Ring steady-state pace progression (`L4–L18`, warmup excluded) and normalized stint-slope comparison against Barcelona-Catalunya.*
+
+### Steady-State Stint & Dynamics Comparison
+
+<img width="1799" height="1006" alt="image" src="https://github.com/user-attachments/assets/7fc40f5e-15da-4a49-9c50-aa2ca8089cbb" />
+
+*Figure 7: Fastest lap (`Lap 16`, `93.310 s`) speed trace, longitudinal braking load, and front vs. rear suspension compression at the Red Bull Ring.*
+
+| Metric | Barcelona-Catalunya | Red Bull Ring (`L4–L18`) | Engineering Takeaway |
+| :--- | :---: | :---: | :--- |
+| **Track Length** | `4,596 m` | `4,326 m` | `-270 m` shorter |
+| **Best Clean Lap** | `111.45 s` (`1:51.45`) | **`93.310 s` (`1:33.310`, L16)** | Shorter lap cycle |
+| **Mean / Std Dev** | — | `95.04 s` / `0.928 s` | Consistent steady-state stint |
+| **Top Speed** | `264.0 km/h` | **`241.2 km/h`** | Shorter uphill straights |
+| **Stint Trend Slope** | **`+0.0450 s/lap`** | **`-0.0412 s/lap`** | Opposite regimes (tire-limited vs. fuel-sensitive) |
+| **Peak Braking (`G_LON`)** | — | **`-2.60 g`** (unscaled) | Heavy deceleration into T1, T3, T4 |
+| **Peak Lateral (`G_LAT`)** | — | **`2.00 g`** (unscaled) | High-grip slick + aero cornering load |
+| **Peak Compression (F / R)** | — | `37.00 mm` F / **`51.50 mm` R** | Heavy rear aero squat approaching T3 |
+| **Max Brake Pitch (F–R)** | — | **`+18.50 mm`** | Load transfer under `-2.60 g` braking |
+
+*Table 3: Side-by-side circuit, stint-regression, and vehicle dynamics comparison for the BMW M4 GT3 across Barcelona-Catalunya and Red Bull Ring.*
+
+### Key Findings
+- **Warmup Filtering Matters:** Raw Laps 2–18 produced a `-0.1326 s/lap` slope due to tire warmup (`97.664 s`, `98.122 s`). Excluding Laps 2–3 stabilized the steady-state trend to **`-0.0412 s/lap`**.
+- **Opposite Stint Regimes:** While Barcelona is **tire-limited** (`+0.0450 s/lap` degradation across sweeping corners), Red Bull Ring is **fuel-sensitive** over a 15-lap steady run (`-0.0412 s/lap`)—mass reduction up the climbs outweighed tire wear, yielding the fastest lap late on **Lap 16 (`93.310 s`)**.
+- **Unit Calibration Verified:** MoTeC i2 Pro exports `G_LON` and `G_LAT` directly in **`g`** rather than `m/s²`. Removing an initial `/ 9.81` conversion recovered accurate GT3 peak loads (**`-2.60 g` braking**, **`2.00 g` lateral**).
