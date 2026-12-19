@@ -155,3 +155,30 @@ Notebook: [`Motorsport_SQLite_DB.ipynb`](Motorsport_SQLite_DB.ipynb)
 - **Query 1 (Global Ranking):** Sorts all five stints by degradation slope from highest thermal wear (`+0.0874 s/lap`, F1 Medium Stint 1) down to fuel-sensitive (`-0.0412 s/lap`, GT3 Red Bull Ring).
 - **Query 2 (Red Bull Ring Aggregation):** Groups by category to summarize F1 (`3 stints`, fastest `70.683 s`, avg slope **`+0.0528 s/lap`**) vs. GT3 (`1 stint`, fastest `93.310 s`, avg slope **`-0.0412 s/lap`**).
 - **Query 3 (Regime Filter):** Isolates all tire-limited stints (`slope_s_per_lap > 0`).
+
+
+---
+
+## 8. Signal Conditioning: Zero-Phase Butterworth Filtering (20 Hz MoTeC)
+
+Raw `20 Hz` MoTeC i2 Pro exports contain high-frequency kerb spikes and sensor chatter on top of real braking, pitch-transfer, and aero-load waveforms. In this module, a **4th-order low-pass Butterworth filter** designed in second-order sections (`output="sos"`) was applied forward-backward with **`sosfiltfilt`** (effective 8th-order, **zero phase shift**) to the fastest Red Bull Ring lap (**L15: `93.250 s`**, `1,866` samples, Nyquist limit **`10.00 Hz`**).
+
+Notebook: [`Signal_Conditioning_Butterworth.ipynb`](Signal_Conditioning_Butterworth.ipynb)
+
+<img width="1859" height="1076" alt="image" src="https://github.com/user-attachments/assets/e3cc5b31-fa3c-4ac1-b559-381ee2f367f9" />
+
+
+*Figure 11: Peak braking zoom comparing raw `20 Hz` `G_LON` against zero-phase Butterworth cutoffs (`1.5 Hz`, `2.0 Hz`, `4.0 Hz`) alongside raw vs. `2.0 Hz` filtered front/rear suspension compression.*
+
+| Filter Setting | Peak Braking (`g`) | Peak Time (`s`) | Shift vs. Raw | Peak Retained | RMS Removed (`g`) | Best Use Case |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Raw `G_LON` (20 Hz)** | **`-2.600 g`** | `t = 5.45 s` (T1) | — | `100.0%` | — | Max G-G bounds & single-sample spike audits |
+| **`fc = 1.5 Hz`** | `-2.241 g` | `t = 5.70 s` (T1) | `+0.359 g` (`13.8%` cut) | `86.2%` | `0.1116 g` | Steady-state aero & body-mode ride heights |
+| **`fc = 2.0 Hz`** | `-2.191 g` | `t = 5.65 s` (T1) | `+0.409 g` (`15.7%` cut) | `84.3%` | `0.1014 g` | Visual overlays, braking shape & pitch transfer |
+| **`fc = 4.0 Hz`** | **`-2.413 g`** | `t = 24.05 s` (T3) | `+0.187 g` (`7.2%` cut) | `92.8%` | `0.0756 g` | Preserving brake hits, ABS cycling & transients |
+
+*Table 5: Zero-phase 4th-order Butterworth (`sosfiltfilt`) sweep on `red_bull_ring-bmw_m4_gt3.csv` (`G_LON` unscaled in `[g]`).*
+
+### Key Findings
+- **Turn 1 vs. Turn 3 Peak Migration:** At Turn 1 (`t = 5.45 s`), a sharp rebound bounce splits the raw `-2.600 g` braking spike, causing heavier smoothing (`1.5–2.0 Hz`) to settle slightly later (`5.65–5.70 s`). At **`fc = 4.0 Hz`**, the lap's minimum shifts to Turn 3 (`t = 24.05 s`, **`-2.413 g`**), retaining **`92.8%`** of peak stopping force.
+- **Practical GT3 Filtering Rule:** Never use one cutoff for every question—use **raw or `4.0 Hz`** for peak braking `g` and ABS audits, and **`2.0 Hz`** for clean pitch, aero rake, and driver comparison plots.
