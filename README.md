@@ -136,3 +136,22 @@ To move beyond local sim-racing exports, the pipeline was extended to ingest rea
 ### Key Findings
 - **68.9% Degradation Drop:** Russell's wear slope dropped from **`+0.0874 s/lap`** on heavy-fuel Mediums (Stint 1) down to **`+0.0272 s/lap`** on low-fuel Hards (Stint 3), setting the overall best lap (`70.683 s`) on **Lap 49**.
 - **F1 vs. GT3 Physics Contrast:** On the exact same **`4,326 m`** Spielberg layout, the F1 car operates firmly in a **thermal-degradation regime**, whereas the BMW M4 GT3 over a shorter 15-lap steady run runs **fuel-sensitive (`-0.0412 s/lap`)** with a **`+75.8 km/h`** speed-trap gap (`317 km/h` F1 NOR #1 reference vs. `241.2 km/h` GT3).
+
+---
+
+## 7. Relational Data Engineering: SQLite Multi-Circuit Stint Database
+
+To replace scattered CSVs across circuits and racing categories, all cleaned stint summaries from **Modules 1–13** were unified into a lightweight relational **SQLite** database (`motorsport_telemetry.db`) and queried directly via SQL (`pandas.read_sql_query`).
+
+Notebook: [`Module14_Motorsport_SQLite_DB.ipynb`](Module14_Motorsport_SQLite_DB.ipynb)
+
+<img width="1699" height="780" alt="image" src="https://github.com/user-attachments/assets/88fb7a12-828a-4b06-b9d0-02b69daeceab" />
+
+
+*Figure 10: Degradation slope comparison generated directly from SQLite query output across Red Bull Ring (F1 & GT3) and Barcelona-Catalunya (GT3).*
+
+### Database Schema & Analytical Queries
+- **Unified Schema (`stint_summaries`):** Stores circuit metadata, track length (`m`), category (`F1` / `GT3`), driver/vehicle, compound, clean lap range, mean pace, best lap, top speed, linear slope (`s/lap`), peak braking/lateral `g`, regime classification, and data source (`ACC MoTeC 20 Hz` vs. `OpenF1 API`).
+- **Query 1 (Global Ranking):** Sorts all five stints by degradation slope from highest thermal wear (`+0.0874 s/lap`, F1 Medium Stint 1) down to fuel-sensitive (`-0.0412 s/lap`, GT3 Red Bull Ring).
+- **Query 2 (Red Bull Ring Aggregation):** Groups by category to summarize F1 (`3 stints`, fastest `70.683 s`, avg slope **`+0.0528 s/lap`**) vs. GT3 (`1 stint`, fastest `93.310 s`, avg slope **`-0.0412 s/lap`**).
+- **Query 3 (Regime Filter):** Isolates all tire-limited stints (`slope_s_per_lap > 0`).
