@@ -107,3 +107,32 @@ To verify that the MoTeC-to-Python ETL, stint regression, and vehicle dynamics p
 - **Warmup Filtering Matters:** Raw Laps 2–18 produced a `-0.1326 s/lap` slope due to tire warmup (`97.664 s`, `98.122 s`). Excluding Laps 2–3 stabilized the steady-state trend to **`-0.0412 s/lap`**.
 - **Opposite Stint Regimes:** While Barcelona is **tire-limited** (`+0.0450 s/lap` degradation across sweeping corners), Red Bull Ring is **fuel-sensitive** over a 15-lap steady run (`-0.0412 s/lap`)—mass reduction up the climbs outweighed tire wear, yielding the fastest lap late on **Lap 16 (`93.310 s`)**.
 - **Unit Calibration Verified:** MoTeC i2 Pro exports `G_LON` and `G_LAT` directly in **`g`** rather than `m/s²`. Removing an initial `/ 9.81` conversion recovered accurate GT3 peak loads (**`-2.60 g` braking**, **`2.00 g` lateral**).
+
+
+---
+
+## 6. Real-World API Ingestion: 2026 Austrian GP (OpenF1) vs. BMW M4 GT3
+
+To move beyond local sim-racing exports, the pipeline was extended to ingest real-world Formula 1 timing data directly via the **OpenF1 REST API** (`session_key = 11315`, **2026 Austrian Grand Prix**, Spielberg / Red Bull Ring, `2026-06-28`) with zero API keys or login required.
+
+<img width="1779" height="1040" alt="image" src="https://github.com/user-attachments/assets/8d5a7dfe-1479-4e4e-8dd4-340dc615119f" />
+
+*Figure 8: Real-world 2026 Austrian GP winning stint progression for George Russell (#63, Mercedes) across Medium and Hard compounds after pit/outlier filtering.*
+
+<img width="1785" height="892" alt="image" src="https://github.com/user-attachments/assets/21a9cb01-850d-44c3-9755-370d2a55de2b" />
+
+*Figure 9: Normalized delta-to-best-lap comparison at Red Bull Ring pitting 2026 F1 winner George Russell (#63) against the BMW M4 GT3 (ACC, L4–L18).*
+
+| Category / Stint | Compound | Clean Laps | Mean Pace | Best Lap | Slope (`s/lap`) | Regime Takeaway |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **F1 Stint 1 (RUS #63)** | `MEDIUM` | `L2–L18` | `72.430 s` | `71.686 s` | **`+0.0874`** | High thermal wear on heavy fuel |
+| **F1 Stint 2 (RUS #63)** | `HARD` | `L21–L42` | `71.869 s` | `71.226 s` | **`+0.0439`** | ~50% lower wear rate vs. Medium |
+| **F1 Stint 3 (RUS #63)** | `HARD` | `L45–L70` | `71.183 s` | **`70.683 s`** (L49) | **`+0.0272`** | Lowest wear rate late on low fuel |
+| **BMW M4 GT3 (RBR)** | Slick | `L4–L18` | `95.04 s` | `93.310 s` (L16) | **`-0.0412`** | Fuel-sensitive (mass loss > wear) |
+| **BMW M4 GT3 (Barcelona)** | Slick | `L4–L18` | — | `111.45 s` | **`+0.0450`** | Tire-limited across sweeping corners |
+
+*Table 4: Cross-category stint regression comparison at Red Bull Ring (`4,326 m`) alongside the Barcelona-Catalunya GT3 baseline (`4,596 m`).*
+
+### Key Findings
+- **68.9% Degradation Drop:** Russell's wear slope dropped from **`+0.0874 s/lap`** on heavy-fuel Mediums (Stint 1) down to **`+0.0272 s/lap`** on low-fuel Hards (Stint 3), setting the overall best lap (`70.683 s`) on **Lap 49**.
+- **F1 vs. GT3 Physics Contrast:** On the exact same **`4,326 m`** Spielberg layout, the F1 car operates firmly in a **thermal-degradation regime**, whereas the BMW M4 GT3 over a shorter 15-lap steady run runs **fuel-sensitive (`-0.0412 s/lap`)** with a **`+75.8 km/h`** speed-trap gap (`317 km/h` F1 NOR #1 reference vs. `241.2 km/h` GT3).
