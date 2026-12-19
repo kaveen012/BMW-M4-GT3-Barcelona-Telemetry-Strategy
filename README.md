@@ -143,7 +143,7 @@ To move beyond local sim-racing exports, the pipeline was extended to ingest rea
 
 To replace scattered CSVs across circuits and racing categories, all cleaned stint summaries from **Modules 1–13** were unified into a lightweight relational **SQLite** database (`motorsport_telemetry.db`) and queried directly via SQL (`pandas.read_sql_query`).
 
-Notebook: [`Module14_Motorsport_SQLite_DB.ipynb`](Module14_Motorsport_SQLite_DB.ipynb)
+Notebook: [`Motorsport_SQLite_DB.ipynb`](Motorsport_SQLite_DB.ipynb)
 
 <img width="1699" height="780" alt="image" src="https://github.com/user-attachments/assets/88fb7a12-828a-4b06-b9d0-02b69daeceab" />
 
