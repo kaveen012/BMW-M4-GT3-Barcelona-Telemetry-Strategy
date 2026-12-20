@@ -200,4 +200,19 @@ Notebook: [`Interactive_PitWall_Dashboard.ipynb`](Interactive_PitWall_Dashboard.
 - **Synchronized Multi-Panel Controls:** `shared_xaxes=True`, `hovermode="x unified"`, clickable legend trace toggling (`Raw`, `4.0 Hz`, `2.0 Hz`), vertical corner markers (`T1 Raw -2.60 g`, `T3 4.0 Hz -2.41 g`), and a bottom lap-scrubbing `rangeslider`.
 - **Portable HTML Export:** Saved via `fig.write_html("red_bull_ring_pitwall_dashboard.html", include_plotlyjs="cdn")` so anyone can inspect the lap in a browser with no Python setup.
 
+---
 
+## 10. Spatial Telemetry: Interactive Track Map & Dead-Reckoning Reconstruction
+
+To move from 1D time-series plots to true spatial race-engineering analysis, this module maps **BMW M4 GT3** speed (`km/h`) and longitudinal acceleration (`G_LON`, `2.0 Hz` zero-phase filtered) directly onto the **Red Bull Ring** circuit layout (**L15: `93.250 s`**, `20 Hz` MoTeC i2 Pro) using **`Plotly`** and exports a standalone browser-ready HTML map (`red_bull_ring_track_map.html`).
+
+Notebook: [`Module17_Track_Map_Telemetry_Overlay.ipynb`](Module17_Track_Map_Telemetry_Overlay.ipynb)
+
+<img width="1912" height="707" alt="image" src="https://github.com/user-attachments/assets/0c5a1636-88ca-4488-948a-336e91bbb1e3" />
+
+*Figure 13: Reconstructed Red Bull Ring track map with linear drift closure, colored by Speed (`km/h`, left) and zero-phase `2.0 Hz` `G_LON` (`g`, right).*
+
+### Key Technical Features
+- **Automatic Coordinate Pipeline:** Detects native GPS (`GPS_LATITUDE` / `GPS_LONGITUDE`) or local `POS_X` / `POS_Y` channels first; when absent, automatically reconstructs track geometry via **dead-reckoning** (`yaw_rate = (g_lat * 9.81) / max(v, 5.0)` integrated alongside `SPEED`).
+- **Linear Loop-Closure Fix:** Removes accumulated `20 Hz` sensor/elevation drift across `93.25 s` so the final corner snaps cleanly back into Start/Finish (`S/F` at `0, 0`).
+- **Spatial Insights & Scaling:** Locks axis proportions (`scaleratio=1`) and applies automatic `m/s` → `km/h` conversion (`* 3.6`), highlighting **`~235–240 km/h`** straights, the **`~65–72 km/h`** Turn 3 uphill hairpin, and **`-2.0` to `-2.4 g`** braking entries transitioning smoothly into green throttle exits.
