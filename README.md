@@ -216,3 +216,34 @@ Notebook: [`Module17_Track_Map_Telemetry_Overlay.ipynb`](Module17_Track_Map_Tele
 - **Automatic Coordinate Pipeline:** Detects native GPS (`GPS_LATITUDE` / `GPS_LONGITUDE`) or local `POS_X` / `POS_Y` channels first; when absent, automatically reconstructs track geometry via **dead-reckoning** (`yaw_rate = (g_lat * 9.81) / max(v, 5.0)` integrated alongside `SPEED`).
 - **Linear Loop-Closure Fix:** Removes accumulated `20 Hz` sensor/elevation drift across `93.25 s` so the final corner snaps cleanly back into Start/Finish (`S/F` at `0, 0`).
 - **Spatial Insights & Scaling:** Locks axis proportions (`scaleratio=1`) and applies automatic `m/s` → `km/h` conversion (`* 3.6`), highlighting **`~235–240 km/h`** straights, the **`~65–72 km/h`** Turn 3 uphill hairpin, and **`-2.0` to `-2.4 g`** braking entries transitioning smoothly into green throttle exits.
+
+
+---
+
+## 11. Cross-Circuit Telemetry Comparison (Red Bull Ring vs. Barcelona-Catalunya)
+
+Because lap durations differ significantly (`93.250 s` vs. `111.450 s`), this module normalizes both **BMW M4 GT3** fastest laps onto a shared **`0%–100%` cumulative lap-distance grid** (`1,000` interpolated points) to compare speed profiles, braking duty cycles, and lateral cornering stress directly using **`Plotly`** (`cross_circuit_rbr_vs_barcelona.html`).
+
+Notebook: [`Cross_Circuit_Comparison.ipynb`](Cross_Circuit_Comparison.ipynb)
+
+<img width="1919" height="983" alt="image" src="https://github.com/user-attachments/assets/d8c8bdd2-4e03-457c-87b1-d8edcb25ebc8" />
+
+*Figure 14: Distance-normalized 3-panel comparison of Speed (`km/h`), Longitudinal G (`G_LON`, `2.0 Hz`), and Absolute Lateral G (`|G_LAT|`, `2.0 Hz`) for the BMW M4 GT3 at Red Bull Ring (`L15`, blue) vs. Barcelona-Catalunya (`L7`, red).*
+
+| Metric | Red Bull Ring (`L15`) | Barcelona-Catalunya (`L7`) | Delta / Takeaway |
+| :--- | :---: | :---: | :--- |
+| **Lap Time** | `93.250 s` | `111.450 s` | Barcelona is `+18.200 s` longer |
+| **Estimated Length** | `4,286 m` | `4,594 m` | `+308 m` longer lap |
+| **Mean Speed** | `165.4 km/h` | `148.3 km/h` | Red Bull Ring is `+17.1 km/h` faster on average |
+| **Top Speed** | `241.2 km/h` | `262.8 km/h` | Barcelona's main straight hits `+21.6 km/h` higher |
+| **Min Speed** | `61.2 km/h` | `57.6 km/h` | Similar slow-corner minimums |
+| **Braking % (`G_LON < -0.5 g`)** | `14.5%` | `14.7%` | Nearly identical stopping duty cycle |
+| **Cornering % (`|G_LAT| > 0.8 g`)** | **`37.0%`** | **`52.3%`** | Barcelona spends **`+15.3%` more lap distance** under high lateral load |
+| **Peak Brake (Raw)** | **`-2.60 g`** | `-2.05 g` | Red Bull Ring hits `+0.55 g` harder at initial brake application |
+| **Peak Lat G (`2.0 Hz`)** | `2.11 g` | `2.13 g` | Essentially identical peak mechanical/aero grip |
+
+*Table 6: Cross-circuit BMW M4 GT3 telemetry metrics normalized from 20 Hz MoTeC i2 Pro exports (`SPEED` auto-converted from `m/s` to `km/h`).*
+
+### Key Engineering Findings
+- **Red Bull Ring = Power & Stop-and-Go:** Three straight climbs (`235–241 km/h`) separated by heavy straight-line braking (`-2.60 g` peak raw), with only `37.0%` of the lap above `0.8 g` lateral load—favoring lower drag, braking stability, and longitudinal traction.
+- **Barcelona-Catalunya = Sustained Aero & Tire Stress:** Higher main-straight speed (`262.8 km/h`), yet `52.3%` of the lap sits above `0.8 g` sideways with extended `~2.0 g` plateaus (`20–30%` and `80–90%` lap distance)—explaining why Barcelona stints are tire-degradation limited (`+0.0450 s/lap`) compared to the shorter fuel-sensitive Red Bull Ring run (`-0.0412 s/lap`).
