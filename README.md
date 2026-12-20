@@ -199,3 +199,5 @@ Notebook: [`Interactive_PitWall_Dashboard.ipynb`](Interactive_PitWall_Dashboard.
 - **Unit Verification (`m/s` → `km/h`):** Added an automatic unit guard (`* 3.6` when `max < 120`) to convert MoTeC `SPEED` exports from `m/s` to `km/h`, aligning straight-line peaks (`~241.2 km/h`) and the Turn 3 hairpin minimum (`~65–72 km/h`).
 - **Synchronized Multi-Panel Controls:** `shared_xaxes=True`, `hovermode="x unified"`, clickable legend trace toggling (`Raw`, `4.0 Hz`, `2.0 Hz`), vertical corner markers (`T1 Raw -2.60 g`, `T3 4.0 Hz -2.41 g`), and a bottom lap-scrubbing `rangeslider`.
 - **Portable HTML Export:** Saved via `fig.write_html("red_bull_ring_pitwall_dashboard.html", include_plotlyjs="cdn")` so anyone can inspect the lap in a browser with no Python setup.
+
+
