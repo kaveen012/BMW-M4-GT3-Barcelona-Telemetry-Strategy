@@ -182,3 +182,20 @@ Notebook: [`Signal_Conditioning_Butterworth.ipynb`](Signal_Conditioning_Butterwo
 ### Key Findings
 - **Turn 1 vs. Turn 3 Peak Migration:** At Turn 1 (`t = 5.45 s`), a sharp rebound bounce splits the raw `-2.600 g` braking spike, causing heavier smoothing (`1.5–2.0 Hz`) to settle slightly later (`5.65–5.70 s`). At **`fc = 4.0 Hz`**, the lap's minimum shifts to Turn 3 (`t = 24.05 s`, **`-2.413 g`**), retaining **`92.8%`** of peak stopping force.
 - **Practical GT3 Filtering Rule:** Never use one cutoff for every question—use **raw or `4.0 Hz`** for peak braking `g` and ABS audits, and **`2.0 Hz`** for clean pitch, aero rake, and driver comparison plots.
+
+---
+
+## 9. Interactive Pit-Wall Dashboard (`Plotly` + Standalone HTML)
+
+Static figures are useful for reports, while real pit-wall work requires synchronized zooming, channel toggling, and unified hover inspection across an entire lap. This module builds an interactive 3-panel **`Plotly`** telemetry dashboard for the **BMW M4 GT3** at **Red Bull Ring** (**L15: `93.250 s`**, `20 Hz` MoTeC i2 Pro) applying the **Module 15** zero-phase Butterworth rules (`4.0 Hz` for braking peaks, `2.0 Hz` for visuals/suspension) and exports a standalone browser-ready HTML file (`red_bull_ring_pitwall_dashboard.html`).
+
+Notebook: [`Interactive_PitWall_Dashboard.ipynb`](Interactive_PitWall_Dashboard.ipynb)
+
+<img width="1919" height="1040" alt="image" src="https://github.com/user-attachments/assets/eca4bf29-b248-4b5e-bf43-93d0c70014e6" />
+
+*Figure 12: Interactive 3-panel Plotly pit-wall dashboard showing synchronized Speed (`km/h`), Raw vs. Butterworth-filtered `G_LON` (`g`), and Front vs. Rear Suspension Compression (`mm`, `2.0 Hz`) with a lap-scrubbing range slider.*
+
+### Key Engineering & UX Features
+- **Unit Verification (`m/s` → `km/h`):** Added an automatic unit guard (`* 3.6` when `max < 120`) to convert MoTeC `SPEED` exports from `m/s` to `km/h`, aligning straight-line peaks (`~241.2 km/h`) and the Turn 3 hairpin minimum (`~65–72 km/h`).
+- **Synchronized Multi-Panel Controls:** `shared_xaxes=True`, `hovermode="x unified"`, clickable legend trace toggling (`Raw`, `4.0 Hz`, `2.0 Hz`), vertical corner markers (`T1 Raw -2.60 g`, `T3 4.0 Hz -2.41 g`), and a bottom lap-scrubbing `rangeslider`.
+- **Portable HTML Export:** Saved via `fig.write_html("red_bull_ring_pitwall_dashboard.html", include_plotlyjs="cdn")` so anyone can inspect the lap in a browser with no Python setup.
