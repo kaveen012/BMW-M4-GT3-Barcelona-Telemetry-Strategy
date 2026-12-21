@@ -311,3 +311,21 @@ Notebook: [`ML_Lap_Time_Prediction.ipynb`](ML_Lap_Time_Prediction.ipynb)
 
 ### Key Data-Science Lesson
 - **Why Ridge beat Random Forest on `17` laps:** Tree-based ensembles average their training leaves and typically cannot extrapolate beyond observed extremes on small sample sizes, pulling predictions for `L2` and `L15` toward the `~95 s` center. Because `Mean_Speed_kmh` maps smoothly to lap time over a fixed circuit length, **`Ridge Regression`** stays tightly locked to the actual trace with just **`0.175 s` MAE**.
+
+---
+
+## 14. Pit-Window & Undercut/Overcut Simulator
+
+This module connects measured tire degradation slopes (`+0.045 s/lap` at Barcelona-Catalunya vs. `+0.018 s/lap` at Red Bull Ring) directly to pit-wall strategy over a **30-lap race**. It sweeps every possible single-stop pit lap (`L6–L24`), accounts for fuel burn-off (`-0.025 s/lap`), pit-lane loss (`25.0 s`), cold-tire warmup penalty (`+0.90 s`), and a non-linear wear cliff beyond `15` laps, and evaluates undercut/overcut net rejoin gaps in **`Plotly`** (`pit_window_undercut_simulator.html`).
+
+Notebook: [`Pit_Window_Undercut_Simulator.ipynb`](Pit_Window_Undercut_Simulator.ipynb)
+
+<img width="1912" height="980" alt="image" src="https://github.com/user-attachments/assets/43e48399-bb48-495a-9cdb-020eb93b1783" />
+
+
+*Figure 17: Interactive 2-panel strategy dashboard showing the total race-time delta curve vs. pit lap (optimal window centered on `L15`) and the undercut/overcut net gap against a leader pitting late on `L19` from `+0.50 s` behind.*
+
+### Verified Strategy Findings (`Barcelona-Catalunya (High Deg)`)
+- **Optimal Single-Stop Window:** **`L15`** (`3369.47 s` total race time).
+- **Symmetric Baseline (Leader Pits Optimally on `L15`, `+1.50 s` Behind):** Because both cars share identical degradation rates and the leader stops on the optimal lap, moving away from `L15` in either direction loses time symmetrically (`+0.045 s` at `±1` lap up to `+0.888 s` at `±4` laps).
+- **Active Undercut Window (Leader Pits Late on `L19`, `+0.50 s` Behind):** Stopping earlier unlocks three green **`AHEAD (PASS)`** undercut laps: **`L15` (`~-0.39 s`)**, **`L16` (`~-0.34 s`)**, and **`L17` (`~-0.19 s`)**, while overcutting past `L19` (`L20–L23`) pushes the gap past **`+4.1 s`**.
