@@ -279,3 +279,35 @@ Notebook: [`Consistency_Sector_Variability.ipynb`](Consistency_Sector_Variabilit
 
 ### Key Engineering Finding
 - **`S1` is locked in (`σ = 0.440 s`), while `S2` and `S3` hold the pace:** Tightening repeatability through the mid-lap technical section (`S2`, `σ = 0.581 s`) and reducing average loss in the final flowing corners (`S3`, `+0.903 s`) unlocks the **`-0.353 s`** theoretical gain down into the **`92.8 s`** bracket without any setup change.
+
+---
+
+## 13. ML Lap-Time Prediction & Feature Importance (`scikit-learn`)
+
+This module transitions from descriptive telemetry into **predictive modeling** using **17 clean flying laps** of the **BMW M4 GT3** at **Red Bull Ring** (outlier `L18` excluded via `1.5 × IQR`). Two models—a regularized linear baseline (**`Ridge Regression`** with `StandardScaler`) and a non-linear ensemble (**`Random Forest Regressor`**)—are evaluated via **Leave-One-Out Cross-Validation (`LOOCV`)** across 6 per-lap telemetry features (`Lap`, `Mean_Speed_kmh`, `Braking_Pct`, `Cornering_Pct`, `Peak_Brake_g`, `Peak_Lat_g`), with interactive results exported via **`Plotly`** (`red_bull_ring_ml_lap_time_prediction.html`).
+
+Notebook: [`ML_Lap_Time_Prediction.ipynb`](ML_Lap_Time_Prediction.ipynb)
+
+<img width="1919" height="971" alt="image" src="https://github.com/user-attachments/assets/de95624c-beb3-44da-a232-772522371f75" />
+
+
+*Figure 16: Actual vs. LOOCV-predicted lap times for Ridge Regression and Random Forest (top) alongside Random Forest feature importances (bottom).*
+
+| Model | MAE (s) | RMSE (s) | Takeaway |
+| :--- | :---: | :---: | :--- |
+| **Ridge Regression (Linear)** | **`0.175 s`** | **`0.208 s`** | Tracks every swing including L1–L2 warmup and L15 peak pace (`93.250 s`) |
+| **Random Forest (Non-Linear)** | `0.432 s` | `0.560 s` | Struggles to extrapolate the extreme slow (`L2`) and fast (`L15`) laps |
+
+| Feature | Importance | Engineering Interpretation |
+| :--- | :---: | :--- |
+| **`Mean_Speed_kmh`** | **`73.8%`** | Dominant driver over a fixed track distance |
+| **`Lap`** | **`8.4%`** | Stint progression (warmup, fuel burn-off vs. tire wear) |
+| **`Peak_Brake_g`** | **`8.0%`** | Braking aggression/confidence into Turn 1 & Turn 3 |
+| **`Cornering_Pct`** | `3.5%` | Minor lap-to-lap variation |
+| **`Braking_Pct`** | `3.2%` | Minor lap-to-lap variation |
+| **`Peak_Lat_g`** | `3.0%` | Consistent peak lateral grip across the stint |
+
+*Table 8: Module 20 LOOCV model evaluation and Random Forest feature importances (BMW M4 GT3 @ Red Bull Ring).*
+
+### Key Data-Science Lesson
+- **Why Ridge beat Random Forest on `17` laps:** Tree-based ensembles average their training leaves and typically cannot extrapolate beyond observed extremes on small sample sizes, pulling predictions for `L2` and `L15` toward the `~95 s` center. Because `Mean_Speed_kmh` maps smoothly to lap time over a fixed circuit length, **`Ridge Regression`** stays tightly locked to the actual trace with just **`0.175 s` MAE**.
