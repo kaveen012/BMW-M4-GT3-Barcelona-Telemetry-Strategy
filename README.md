@@ -247,3 +247,35 @@ Notebook: [`Cross_Circuit_Comparison.ipynb`](Cross_Circuit_Comparison.ipynb)
 ### Key Engineering Findings
 - **Red Bull Ring = Power & Stop-and-Go:** Three straight climbs (`235–241 km/h`) separated by heavy straight-line braking (`-2.60 g` peak raw), with only `37.0%` of the lap above `0.8 g` lateral load—favoring lower drag, braking stability, and longitudinal traction.
 - **Barcelona-Catalunya = Sustained Aero & Tire Stress:** Higher main-straight speed (`262.8 km/h`), yet `52.3%` of the lap sits above `0.8 g` sideways with extended `~2.0 g` plateaus (`20–30%` and `80–90%` lap distance)—explaining why Barcelona stints are tire-degradation limited (`+0.0450 s/lap`) compared to the shorter fuel-sensitive Red Bull Ring run (`-0.0412 s/lap`).
+
+---
+
+## 12. Stint Consistency & Micro-Sector Variability Analytics
+
+Single-lap peak pace matters in qualifying, while repeatable stint pace wins endurance races. This module analyzes **18 valid flying laps** of the **BMW M4 GT3** at **Red Bull Ring** (`20 Hz` MoTeC i2 Pro), isolates outlier laps using a **`1.5 × IQR`** fence, tracks stint trend with a **3-lap rolling mean**, and splits every lap into three equal-distance micro-sectors (**`S1: 0–33%`**, **`S2: 33–67%`**, **`S3: 67–100%`**) in **`Plotly`** (`red_bull_ring_consistency_sectors.html`).
+
+Notebook: [`Consistency_Sector_Variability.ipynb`](Consistency_Sector_Variability.ipynb)
+
+<img width="1912" height="960" alt="image" src="https://github.com/user-attachments/assets/d0b1cb93-d19e-4ddb-ac3a-7eea65f111eb" />
+
+
+*Figure 15: Interactive 2-panel dashboard showing stint lap-time consistency with outlier isolation and 3-lap rolling mean (top) alongside normalized micro-sector delta box plots (bottom).*
+
+| Metric | Value | Engineering Takeaway |
+| :--- | :---: | :--- |
+| **Valid Flying Laps** | `18` (`17` clean / `1` outlier) | Lap 18 (`~102.9 s`) isolated above `98.469 s` upper fence |
+| **Actual Best Lap** | `93.250 s` (`L15`) | Clean peak pace late in the stint |
+| **Theoretical Best** | **`92.897 s`** | **`-0.353 s` potential gain** left on the table |
+| **Clean Mean ± Std** | `95.326 s ± 1.293 s` | Steady improvement after L1–L2 warmup |
+| **Clean IQR** | `1.538 s` | Middle 50% of laps sit within a `1.54 s` window |
+
+| Micro-Sector | Best | Mean | Std Dev (`σ`) | Avg. Loss vs. Own Best |
+| :--- | :---: | :---: | :---: | :---: |
+| **`S1` (`0–33%`)** | `29.563 s` | `30.292 s` | **`0.440 s`** | `+0.729 s` (most consistent) |
+| **`S2` (`33–67%`)** | `32.750 s` | `33.547 s` | **`0.581 s`** | `+0.797 s` (widest variance; max `+2.039 s`) |
+| **`S3` (`67–100%`)** | `30.584 s` | `31.487 s` | `0.526 s` | `+0.903 s` (largest average gap) |
+
+*Table 7: Red Bull Ring stint consistency and equal-distance micro-sector breakdown (clean laps only).*
+
+### Key Engineering Finding
+- **`S1` is locked in (`σ = 0.440 s`), while `S2` and `S3` hold the pace:** Tightening repeatability through the mid-lap technical section (`S2`, `σ = 0.581 s`) and reducing average loss in the final flowing corners (`S3`, `+0.903 s`) unlocks the **`-0.353 s`** theoretical gain down into the **`92.8 s`** bracket without any setup change.
