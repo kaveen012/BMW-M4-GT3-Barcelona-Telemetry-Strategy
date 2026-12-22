@@ -329,3 +329,33 @@ Notebook: [`Pit_Window_Undercut_Simulator.ipynb`](Pit_Window_Undercut_Simulator.
 - **Optimal Single-Stop Window:** **`L15`** (`3369.47 s` total race time).
 - **Symmetric Baseline (Leader Pits Optimally on `L15`, `+1.50 s` Behind):** Because both cars share identical degradation rates and the leader stops on the optimal lap, moving away from `L15` in either direction loses time symmetrically (`+0.045 s` at `±1` lap up to `+0.888 s` at `±4` laps).
 - **Active Undercut Window (Leader Pits Late on `L19`, `+0.50 s` Behind):** Stopping earlier unlocks three green **`AHEAD (PASS)`** undercut laps: **`L15` (`~-0.39 s`)**, **`L16` (`~-0.34 s`)**, and **`L17` (`~-0.19 s`)**, while overcutting past `L19` (`L20–L23`) pushes the gap past **`+4.1 s`**.
+
+
+---
+
+## 15. Monte Carlo Race Strategy Simulation
+
+Real races rarely follow a deterministic curve. This module stress-tests single-stop pit strategies (`L10–L21`) across **1,000 randomized 30-lap races per lap** (`12,000` simulated races total) at **Barcelona-Catalunya** (`+0.045 s/lap` tire degradation), injecting Gaussian lap-time noise (`±0.45 s`), pit-stop execution jitter (`25.0 s ± 0.8 s`), and a **`35%` Safety Car / FCY probability** (`~11.0 s` discounted pit loss when pitting opportunistically within `±2` laps).
+
+Notebook: [`Monte_Carlo_Race_Strategy.ipynb`](Monte_Carlo_Race_Strategy.ipynb)
+
+<img width="1918" height="982" alt="image" src="https://github.com/user-attachments/assets/7fe190be-d942-4ae3-999d-b76e19413d49" />
+
+
+*Figure 18: Interactive 2-panel Monte Carlo dashboard showing mean race-time delta with `P10–P90` uncertainty band (top) and the bimodal race-time distribution comparing `L17` (best mean), early `L10`, and late `L21` (bottom).*
+
+| Planned Pit | Mean Time (s) | Δ vs. Best Mean (s) | Std Dev (s) | P10 Fast (s) | P90 Slow (s) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **`L10`** | `3387.62 s` | `+3.07 s` | `23.00 s` | `3368.37 s` | `3422.19 s` |
+| **`L15`** | `3385.87 s` | `+1.32 s` | `22.77 s` | `3366.80 s` | `3420.64 s` |
+| **`L16`** | `3385.21 s` | `+0.67 s` | `22.57 s` | `3366.97 s` | `3420.46 s` |
+| **`L17` (Best)** | **`3384.54 s`** | **`0.00 s`** | **`22.26 s`** | **`3366.74 s`** | **`3420.63 s`** |
+| **`L18`** | `3386.78 s` | `+2.23 s` | `22.94 s` | `3367.23 s` | `3421.08 s` |
+| **`L20`** | `3388.92 s` | `+4.37 s` | `22.88 s` | `3368.53 s` | `3421.78 s` |
+| **`L21`** | `3386.61 s` | `+2.07 s` | `21.90 s` | `3368.97 s` | `3422.21 s` |
+
+*Table 9: Monte Carlo summary statistics across 1,000 simulated 30-lap races per planned pit lap (`SC Prob = 35%`).*
+
+### Key Engineering Findings
+- **Safety Car Shifts the Optimum from `L15` to `L17`:** Under deterministic green-flag conditions (Module 21), `L15` was fastest (`3369.47 s`). Once a **`35%` Safety Car probability** is introduced, planning **`L17`** (`3384.54 s` mean) keeps the pit window open longer for a discounted `~11.0 s` yellow-flag stop.
+- **Bimodal Distribution:** Clean green-flag races cluster around **`~3370 s`**, Safety Car races shift right to **`~3420 s`** (driving the wide `P10–P90` band), and opportunistic stops inside the `±2`-lap window form a smaller middle cluster around **`~3405 s`**.
