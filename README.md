@@ -359,3 +359,32 @@ Notebook: [`Monte_Carlo_Race_Strategy.ipynb`](Monte_Carlo_Race_Strategy.ipynb)
 ### Key Engineering Findings
 - **Safety Car Shifts the Optimum from `L15` to `L17`:** Under deterministic green-flag conditions (Module 21), `L15` was fastest (`3369.47 s`). Once a **`35%` Safety Car probability** is introduced, planning **`L17`** (`3384.54 s` mean) keeps the pit window open longer for a discounted `~11.0 s` yellow-flag stop.
 - **Bimodal Distribution:** Clean green-flag races cluster around **`~3370 s`**, Safety Car races shift right to **`~3420 s`** (driving the wide `P10–P90` band), and opportunistic stops inside the `±2`-lap window form a smaller middle cluster around **`~3405 s`**.
+
+
+---
+
+## 16. Automated Telemetry Report Pipeline
+
+Rather than repeating manual header parsing, unit checks, filtering, and plotting for each new track export, this module packages the entire workflow into a single reusable Python function: **`analyze_motec_session(csv_path, circuit_name)`**. It parses MoTeC `Beacon Markers`, applies an automatic `m/s → km/h` (`× 3.6`) unit guard, filters `G_LAT` with a zero-phase `2.0 Hz` Butterworth filter (`sosfiltfilt`), isolates outliers via `1.5 × IQR`, computes `S1–S3` Theoretical Best lap time, and exports both a standalone **2-panel `Plotly` HTML report** and a **clean lap-level CSV**.
+
+Notebook: [`Automated_Telemetry_Pipeline.ipynb`](Automated_Telemetry_Pipeline.ipynb)
+
+<img width="1916" height="958" alt="image" src="https://github.com/user-attachments/assets/837a2def-04bc-431f-ae39-4342d25c0d01" />
+
+*Figure 19: Automated 2-panel telemetry report showing stint pace and `1.5 × IQR` outlier isolation (top) alongside best-lap (`L15`) speed and `2.0 Hz` lateral G vs. distance (bottom).*
+
+| Metric | Value | Takeaway |
+| :--- | :---: | :--- |
+| **Valid / Clean / Outliers** | `18` / `17` / `1` | `L18` isolated automatically via `1.5 × IQR` |
+| **Best Lap (`L15`)** | `93.25 s` | Clean peak pace late in the stint |
+| **Theoretical Best** | **`92.897 s`** | **`0.353 s` potential gain** remaining |
+| **Clean Mean ± Std** | `95.326 s ± 1.293 s` | Repeatable stint pace after warmup |
+| **Top Speed** | `241.2 km/h` | Hit on the back straight into Turn 4 |
+| **Peak Brake / Peak Lat G** | `-2.75 g` / `2.65 g` | Strong braking and high-speed cornering grip |
+| **Avg Braking / Cornering %** | `14.8%` / `37.4%` | Time spent below `-0.5 g` lon / above `0.8 g` lat |
+
+*Table 10: Automated session summary generated directly by `analyze_motec_session()` on `red_bull_ring-bmw_m4_gt3.csv`.*
+
+### Exported Deliverables
+- **`red_bull_ring_bmw_m4_gt3_auto_report.html`** — standalone interactive 2-panel report.
+- **`red_bull_ring_bmw_m4_gt3_clean_laps.csv`** — clean lap-level dataset ready for downstream SQLite or ML pipelines.
