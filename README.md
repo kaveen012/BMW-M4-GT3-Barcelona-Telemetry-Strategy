@@ -388,3 +388,30 @@ Notebook: [`Automated_Telemetry_Pipeline.ipynb`](Automated_Telemetry_Pipeline.ip
 ### Exported Deliverables
 - **`red_bull_ring_bmw_m4_gt3_auto_report.html`** — standalone interactive 2-panel report.
 - **`red_bull_ring_bmw_m4_gt3_clean_laps.csv`** — clean lap-level dataset ready for downstream SQLite or ML pipelines.
+
+---
+
+## 17. Capstone Telemetry & Race Strategy Dashboard (Modules 1–25)
+
+This capstone brings the entire motorsport engineering workflow—raw MoTeC signal filtering (`2.0 Hz`), `1.5 × IQR` outlier isolation, relational **SQLite** queries (`telemetry_hub.db`), **Monte Carlo** race simulation (`1,000` sims/lap with `35%` Safety Car probability), and deterministic **undercut/overcut** strategy—into one standalone, interactive **4-panel `Plotly` dashboard**.
+
+Notebook: [`Capstone_Dashboard.ipynb`](Module25_Capstone_Dashboard.ipynb)  
+Interactive Artifact: [`bmw_m4_gt3_capstone_dashboard.html`](bmw_m4_gt3_capstone_dashboard.html)
+
+<img width="1919" height="1028" alt="image" src="https://github.com/user-attachments/assets/8c099143-864d-44fb-ba77-9fd9b275924e" />
+
+*Figure 20: 4-panel Capstone Dashboard uniting stint consistency & Theoretical Best (top-left), multi-circuit SQLite speed profile (top-right), Monte Carlo strategy optimization under Safety Car risk (bottom-left), and undercut/overcut net rejoin gap vs. a late-pitting leader (bottom-right).*
+
+| Panel | Data Source | Key Engineering Finding |
+| :--- | :--- | :--- |
+| **1. Stint Pace & Outliers** | Red Bull Ring (`L1–L18`) | `17` clean laps, `L18` (`~102.9 s`) isolated via `1.5 × IQR`; Best **`L15` (`93.25 s`)** vs. Theoretical Best **`92.897 s`** (`-0.353 s` remaining) |
+| **2. Multi-Circuit Speed Profile** | SQLite Hub (`telemetry_hub.db`) | Red Bull Ring (`165.4 km/h` avg / `241.2 km/h` top) vs. Barcelona-Catalunya (`150.7 km/h` avg / `246.8 km/h` top) |
+| **3. Monte Carlo Strategy** | `1,000` sims/lap, `35%` SC Prob | Optimal mean pit lap shifted from **`L15` → `L17`** (`3384.54 s` mean \| `P10–P90`: `3366.74–3420.63 s`) |
+| **4. Undercut / Overcut Delta** | 30-Lap Sim (`Leader Pits L19`) | From `+0.50 s` behind, pitting **`L15–L17`** flips the gap green (`~-0.39 s` at `L15`); overcutting past `L19` costs **`+4.1 s+`** |
+
+*Table 11: Executive summary of verified findings displayed across the 4-panel Capstone Dashboard.*
+
+### Core Engineering Rules Established
+- **Signal Filtering & Units:** Zero-phase `2.0 Hz` Butterworth low-pass (`sosfiltfilt`) on `G_LAT`; automatic `m/s → km/h` (`× 3.6`) guard whenever `max(SPEED) < 120`.
+- **Small-Stint ML Baseline:** Regularized linear regression (`Ridge`, `0.175 s` MAE via LOOCV) outperforms `Random Forest` (`0.432 s` MAE) on small 17-lap stints where `Mean_Speed_kmh` drives `73.8%` of variance.
+- **Automation & Storage:** Single-function ingestion via `analyze_motec_session()` paired with a normalized 3-table SQLite database (`circuits`, `sessions`, `laps`) for repeatable multi-circuit reporting.
