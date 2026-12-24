@@ -415,3 +415,28 @@ Interactive Artifact: [`bmw_m4_gt3_capstone_dashboard.html`](bmw_m4_gt3_capstone
 - **Signal Filtering & Units:** Zero-phase `2.0 Hz` Butterworth low-pass (`sosfiltfilt`) on `G_LAT`; automatic `m/s → km/h` (`× 3.6`) guard whenever `max(SPEED) < 120`.
 - **Small-Stint ML Baseline:** Regularized linear regression (`Ridge`, `0.175 s` MAE via LOOCV) outperforms `Random Forest` (`0.432 s` MAE) on small 17-lap stints where `Mean_Speed_kmh` drives `73.8%` of variance.
 - **Automation & Storage:** Single-function ingestion via `analyze_motec_session()` paired with a normalized 3-table SQLite database (`circuits`, `sessions`, `laps`) for repeatable multi-circuit reporting.
+
+---
+
+## 18. Multi-Stop Race Strategy Optimizer (1-Stop vs. 2-Stop vs. 3-Stop)
+
+Extending single-stop pit-window analysis into endurance racing, this module simulates a **60-lap GT3 race at Barcelona-Catalunya** (`+0.045 s/lap` baseline deg, quadratic tire cliff after `L15`, `-0.020 s/lap` fuel burn-off, `+0.90 s` cold-tire out-lap penalty, and `25.0 s` baseline pit loss). It compares `1-Stop (L30)`, `2-Stop (L20, L40)`, and `3-Stop (L15, L30, L45)` while sweeping pit-lane time loss from **`18 s` to `32 s`** to map strategy crossovers.
+
+Notebook: [`Multi_Stop_Strategy_Optimizer.ipynb`](Multi_Stop_Strategy_Optimizer.ipynb)  
+Interactive Artifact: [`multi_stop_strategy_optimizer.html`](multi_stop_strategy_optimizer.html)
+
+<img width="1914" height="599" alt="image" src="https://github.com/user-attachments/assets/44cfb89e-862c-4470-a82d-fc069f1e4c13" />
+
+*Figure 21: 2-panel multi-stop strategy optimizer showing lap-by-lap pace profiles excluding pit-in spikes (left) and strategy crossover sensitivity vs. green-flag pit-lane loss from 18 s to 32 s (right).*
+
+| Strategy | Pit Laps | Total Pit Loss | Key Engineering Finding |
+| :--- | :---: | :---: | :--- |
+| **1-Stop** | `L30` | `25.0 s` | `30`-lap stints push tires well past the `L15` cliff (`~111.5 s` → `114.0 s+`); finishes **`~10.9 s`** behind the 2-Stop |
+| **2-Stop (Optimal)** | `L20, L40` | `50.0 s` | Keeps stints at `20` laps, dodging the steep cliff and staying fastest across the entire `18–32 s` pit-loss sweep |
+| **3-Stop** | `L15, L30, L45` | `75.0 s` | Fresh tires all race, but pays `25.0 s` extra pit loss vs. 2-Stop; finishes **`~18.1 s`** behind the 2-Stop |
+
+*Table 12: 60-lap endurance strategy comparison at Barcelona-Catalunya (`25.0 s` baseline pit-lane loss).*
+
+### Crossover Sensitivity Takeaways
+- **1-Stop vs. 3-Stop Crossover (`~21.4 s` pit loss):** Below `~21.4 s` (short pit lane or VSC/FCY discount), the 3-Stop beats the 1-Stop; above `~21.4 s`, the 1-Stop pulls ahead.
+- **2-Stop Dominance:** Even at `32.0 s` green-flag pit loss, the 1-Stop only narrows the gap down to `~3.9 s` behind the 2-Stop.
