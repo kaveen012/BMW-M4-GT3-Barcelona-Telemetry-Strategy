@@ -440,3 +440,29 @@ Interactive Artifact: [`multi_stop_strategy_optimizer.html`](multi_stop_strategy
 ### Crossover Sensitivity Takeaways
 - **1-Stop vs. 3-Stop Crossover (`~21.4 s` pit loss):** Below `~21.4 s` (short pit lane or VSC/FCY discount), the 3-Stop beats the 1-Stop; above `~21.4 s`, the 1-Stop pulls ahead.
 - **2-Stop Dominance:** Even at `32.0 s` green-flag pit loss, the 1-Stop only narrows the gap down to `~3.9 s` behind the 2-Stop.
+
+---
+
+## 19. Fuel-Corrected Lap Time & Tyre Degradation Regression
+
+Raw stint lap times hide true tyre wear because fuel burn-off continuously makes the car lighter and faster (`2.0 kg/lap × 0.030 s/kg = 0.060 s/lap`). This module normalizes a **20-lap GT3 stint** (`60 kg` starting fuel down to `22 kg` on `L20`) to a **`0 kg` fuel baseline** and compares raw vs. fuel-corrected linear regression slopes.
+
+Notebook: [`Module27_Fuel_Correction_Tyre_Deg.ipynb`](Module27_Fuel_Correction_Tyre_Deg.ipynb)  
+Interactive Artifact: [`fuel_corrected_tyre_deg.html`](fuel_corrected_tyre_deg.html)
+
+<img width="1915" height="601" alt="image" src="https://github.com/user-attachments/assets/71e4cdb6-8085-44ac-9218-05347d959975" />
+
+
+*Figure 22: 2-panel fuel-correction dashboard contrasting raw lap-time trend (`+0.021 s/lap`) against fuel-corrected tyre degradation (`+0.081 s/lap`) on the left, and the fuel time penalty removed per lap (`1.80 s` on L1 down to `0.66 s` on L20) on the right.*
+
+| Metric | Value | Engineering Interpretation |
+| :--- | :---: | :--- |
+| **Raw Degradation Slope** | `+0.021 s/lap` | Deceptively flat (`~112.1 s` → `~112.5 s`) because fuel burn-off masks rubber wear |
+| **Fuel-Corrected Slope (0 kg)** | `+0.081 s/lap` | True tyre degradation rate—nearly **4× steeper** than raw data suggested |
+| **Hidden Tyre Wear Revealed** | `+0.060 s/lap` | Matches exact physics sanity check: `2.0 kg/lap × 0.030 s/kg = 0.060 s/lap` |
+
+*Table 13: Raw vs. fuel-corrected tyre degradation regression across a 20-lap BMW M4 GT3 stint.*
+
+### Core Sanity Check
+- **Formula:** `Fuel_Corrected_s = Raw_Lap_s - (FUEL_SENSITIVITY × Fuel_Remaining_kg)`
+- **Verification:** `0.081 - 0.021 = +0.060 s/lap`, matching `2.0 kg/lap × 0.030 s/kg` exactly.
