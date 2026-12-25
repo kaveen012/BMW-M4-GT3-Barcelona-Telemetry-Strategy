@@ -447,7 +447,7 @@ Interactive Artifact: [`multi_stop_strategy_optimizer.html`](multi_stop_strategy
 
 Raw stint lap times hide true tyre wear because fuel burn-off continuously makes the car lighter and faster (`2.0 kg/lap × 0.030 s/kg = 0.060 s/lap`). This module normalizes a **20-lap GT3 stint** (`60 kg` starting fuel down to `22 kg` on `L20`) to a **`0 kg` fuel baseline** and compares raw vs. fuel-corrected linear regression slopes.
 
-Notebook: [`Module27_Fuel_Correction_Tyre_Deg.ipynb`](Module27_Fuel_Correction_Tyre_Deg.ipynb)  
+Notebook: [`Fuel_Correction_Tyre_Deg.ipynb`](Fuel_Correction_Tyre_Deg.ipynb)  
 Interactive Artifact: [`fuel_corrected_tyre_deg.html`](fuel_corrected_tyre_deg.html)
 
 <img width="1915" height="601" alt="image" src="https://github.com/user-attachments/assets/71e4cdb6-8085-44ac-9218-05347d959975" />
@@ -466,3 +466,29 @@ Interactive Artifact: [`fuel_corrected_tyre_deg.html`](fuel_corrected_tyre_deg.h
 ### Core Sanity Check
 - **Formula:** `Fuel_Corrected_s = Raw_Lap_s - (FUEL_SENSITIVITY × Fuel_Remaining_kg)`
 - **Verification:** `0.081 - 0.021 = +0.060 s/lap`, matching `2.0 kg/lap × 0.030 s/kg` exactly.
+
+---
+
+## 20. Safety Car, VSC/FCY & Green-Flag Pit-Window Simulator
+
+Because cars on track slow down under caution while the pit-lane speed limit stays constant, pitting during a **VSC/FCY** or **Safety Car** period is dramatically cheaper than pitting under a **Green Flag**. This module compares effective pit-lane time losses at **Barcelona-Catalunya** (`25.0 s` Green Flag vs. `15.0 s` VSC/FCY vs. `11.0 s` Safety Car) and maps the break-even starting-gap limits for jumping a rival who stays out.
+
+Notebook: [`SC_VSC_Pit_Window_Simulator.ipynb`](SC_VSC_Pit_Window_Simulator.ipynb)  
+Interactive Artifact: [`sc_vsc_pit_window_simulator.html`](sc_vsc_pit_window_simulator.html)
+
+<img width="1916" height="607" alt="image" src="https://github.com/user-attachments/assets/fba1f913-d714-4761-8e89-7e203459e1a7" />
+
+*Figure 23: 2-panel caution pit-window simulator showing effective pit-lane time loss by track state (left) and net rejoin gap vs. starting gap behind a rival who pits later under Green Flag (right).*
+
+| Track State | Effective Pit Loss | Discount vs. Green | Break-Even Gap Limit |
+| :--- | :---: | :---: | :---: |
+| **Green Flag** | `25.0 s` | `0.0 s` | `N/A (Baseline)` |
+| **VSC / FCY** | `15.0 s` | **`10.0 s` (~40%)** | **`10.0 s` behind rival** |
+| **Safety Car** | `11.0 s` | **`14.0 s` (~56%)** | **`14.0 s` behind rival** |
+
+*Table 14: Effective pit-lane time loss and break-even jump windows across race states (`BMW M4 GT3 @ Barcelona-Catalunya`).*
+
+### Pit-Wall Rule of Thumb & Sanity Check
+- **Formula:** `Break-Even Gap = Green Pit Loss - Caution Pit Loss`
+- **VSC / FCY:** `25.0 - 15.0 = 10.0 s` (starting `+2.50 s` behind nets **`-7.50 s`**, or `7.50 s` ahead after both stops).
+- **Safety Car:** `25.0 - 11.0 = 14.0 s` (starting `+2.50 s` behind nets **`-11.50 s`**, or `11.50 s` ahead after both stops).
