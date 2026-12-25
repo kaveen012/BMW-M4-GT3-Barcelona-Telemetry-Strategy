@@ -492,3 +492,58 @@ Interactive Artifact: [`sc_vsc_pit_window_simulator.html`](sc_vsc_pit_window_sim
 - **Formula:** `Break-Even Gap = Green Pit Loss - Caution Pit Loss`
 - **VSC / FCY:** `25.0 - 15.0 = 10.0 s` (starting `+2.50 s` behind nets **`-7.50 s`**, or `7.50 s` ahead after both stops).
 - **Safety Car:** `25.0 - 11.0 = 14.0 s` (starting `+2.50 s` behind nets **`-11.50 s`**, or `11.50 s` ahead after both stops).
+
+---
+
+---
+
+## 21. Lift-and-Coast & Fuel-Saving Strategy Optimizer
+
+In endurance racing, stretching a stint by just 1–2 laps can delete an entire pit stop. This module evaluates **4 Lift-and-Coast (LiCo) fuel-saving modes** (`0%`, `5%`, `10%`, and `15%`) against a **`32-lap` target stint** on a **`60 kg` tank** (`2.00 kg/lap` full-push burn rate, `25.0 s` splash-and-dash penalty).
+
+Notebook: [`Fuel_Saving_Lift_and_Coast.ipynb`](Fuel_Saving_Lift_and_Coast.ipynb)  
+Interactive Artifact: [`fuel_saving_lico_optimizer.html`](fuel_saving_lico_optimizer.html)
+
+<img width="1919" height="607" alt="image" src="https://github.com/user-attachments/assets/63097bff-f6ca-4cfc-9b4d-9b6a85621aea" />
+
+*Figure 24: 2-panel Lift-and-Coast fuel-saving optimizer showing max stint length per 60 kg tank vs. the 32-lap target (left) and stacked net time penalty combining LiCo pace loss and any extra splash-and-dash pit stop (right).*
+
+| Mode | Burn Rate | Max Laps | Makes 32 Laps? | LiCo Cost | Extra Pit | Net Penalty |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **0% Save (Full Push)** | `2.00 kg/lap` | `30.0` | `NO` | `0.00 s` | `25.00 s` | `25.00 s` |
+| **5% Save (Light LiCo)** | `1.90 kg/lap` | `31.6` | `NO` | `4.48 s` | `25.00 s` | `29.48 s` |
+| **10% Save (Med LiCo — Optimal)** | `1.80 kg/lap` | `33.3` | **`YES`** | `9.60 s` | **`0.00 s`** | **`9.60 s`** |
+| **15% Save (Heavy LiCo)** | `1.70 kg/lap` | `35.3` | `YES` | `17.60 s` | `0.00 s` | `17.60 s` |
+
+*Table 15: Comparison of fuel-saving modes across a 32-lap target stint on a 60 kg tank.*
+
+- **The "Worst of Both Worlds" Trap (`5%` Save):** Still falls `0.4` laps short, forcing you to pay both the LiCo pace cost (`4.48 s`) and the splash-and-dash stop (`25.00 s`) for **`29.48 s`** total.
+- **Optimal Sweet Spot (`10%` Save):** Clears `32` laps comfortably (`33.3` max) and saves **`15.40 s`** vs. Full Push (`25.00 - 9.60`).
+
+---
+
+## 22. End-to-End Pit-Wall Strategy Engine (Module 30 Finale)
+
+This finale brings **Modules 26–29** together into one unified **60-lap GT3 race simulator** combining fuel-corrected tyre degradation (`+0.081 s/lap`), `60 kg` fuel load (`0.030 s/kg`), quadratic tyre cliff (`L16+`), caution pit-loss discounts (`25.0 s` Green / `15.0 s` VSC / `11.0 s` SC), and Lift-and-Coast fuel saving.
+
+Notebook: [`Pit_Wall_Strategy_Engine.ipynb`](Pit_Wall_Strategy_Engine.ipynb)  
+Interactive Artifact: [`pit_wall_strategy_engine_module30.html`](pit_wall_strategy_engine_module30.html)
+
+<img width="1915" height="621" alt="image" src="https://github.com/user-attachments/assets/19c731ff-3d2e-4123-a649-63af3fb6263e" />
+
+*Figure 25: Module 30 finale dashboard ranking total race time delta vs. the green-flag 2-Stop baseline (left) and cumulative gap curves across all 60 laps (right).*
+
+| Rank | Strategy | Stops | Stop 1 State | LiCo Save | Total Time | Δ vs. Best | Δ vs. Green 2-Stop |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **1** | **2-Stop + L20 SC Discount** | `2` | `SC` | `0%` | `6770.19 s` | `0.00 s` | **`-14.00 s`** |
+| **2** | **2-Stop + L20 VSC Discount** | `2` | `VSC` | `0%` | `6774.19 s` | `+4.00 s` | **`-10.00 s`** |
+| **3** | **1-Stop Full Push (Green)** | `1` | `Green` | `0%` | `6780.55 s` | `+10.36 s` | **`-3.64 s`** |
+| **4** | **2-Stop Optimal (Green)** | `2` | `Green` | `0%` | `6784.19 s` | `+14.00 s` | `0.00 s` |
+| **5** | **1-Stop + 10% LiCo (L32 Stretch)** | `1` | `Green` | `10%` | `6804.96 s` | `+34.77 s` | `+20.77 s` |
+| **6** | **3-Stop Sprint (Green)** | `3` | `Green` | `0%` | `6806.52 s` | `+36.33 s` | `+22.33 s` |
+
+*Table 16: Integrated 60-lap race strategy rankings from the Module 30 Pit-Wall Strategy Engine.*
+
+### Core Verification & Takeaways
+- **Exact Caution Discounts:** `6784.19 - 6770.19 = 14.00 s` (SC: `25.0 - 11.0`) and `6784.19 - 6774.19 = 10.00 s` (VSC: `25.0 - 15.0`).
+- **Fuel Saving Only When Necessary:** Running `10%` LiCo without needing to delete a splash-and-dash stop loses **`+24.41 s`** vs. `1-Stop Full Push` (`6804.96 - 6780.55`).
